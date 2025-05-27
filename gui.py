@@ -148,7 +148,18 @@ class ClassificationComparatorGUI(QWidget):
             y_proba = predict_proba_model(model, X_test) if hasattr(model, 'predict_proba') else None
             average = 'binary' if len(target_names) == 2 else 'macro'
             metrics = evaluate_model(y_test, y_pred, y_proba, average=average)
-            # Affichage combiné matrice de confusion + ROC + métriques + infos
+            # Avant l'appel à plot_confusion_roc_metrics, passe le chemin du fichier en attribut temporaire pour l'affichage
+            if dataset_key == 'csv':
+                import types
+                plot_confusion_roc_metrics._csv_path = csv_path
+            elif dataset_key == 'svm':
+                import types
+                plot_confusion_roc_metrics._svm_path = svm_path
+            else:
+                if hasattr(plot_confusion_roc_metrics, '_csv_path'):
+                    del plot_confusion_roc_metrics._csv_path
+                if hasattr(plot_confusion_roc_metrics, '_svm_path'):
+                    del plot_confusion_roc_metrics._svm_path
             plot_confusion_roc_metrics(
                 y_test, y_pred, y_proba if roc else None, target_names, metrics,
                 model_name=model_name,
