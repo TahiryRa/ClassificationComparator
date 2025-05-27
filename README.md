@@ -30,10 +30,3 @@ python main.py
 
 3. Suivez les instructions affichées pour sélectionner les modèles à comparer.
 
-## Contribution
-
-Les contributions sont les bienvenues ! N'hésitez pas à ouvrir une issue ou une pull request.
-
-## Licence
-
-Ce projet est sous licence MIT.
