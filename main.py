@@ -17,7 +17,7 @@ def main():
     parser.add_argument('--dataset', choices=['iris', 'wine', 'breast_cancer', 'csv', 'svm'], help='Jeu de données à utiliser')
     parser.add_argument('--csv_path', type=str, help='Chemin du CSV personnalisé')
     parser.add_argument('--svm_path', type=str, help='Chemin du fichier SVM (libsvm)')
-    parser.add_argument('--model', choices=['logreg', 'knn', 'dt', 'rf', 'svc'], help='Modèle à utiliser')
+    parser.add_argument('--model', choices=['logreg', 'knn', 'dt', 'rf', 'svc', 'xgb'], help='Modèle à utiliser')
     parser.add_argument('--test_size', type=float, default=0.2, help='Proportion du jeu de test (ex: 0.2)')
     parser.add_argument('--missing', choices=['mean', 'median', 'most_frequent'], default='mean', help='Stratégie valeurs manquantes')
     parser.add_argument('--scaling', choices=['standard', 'minmax', 'none'], default='none', help='Type de scaling')

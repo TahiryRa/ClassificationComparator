@@ -13,7 +13,8 @@ MODEL_LABELS = {
     'knn': 'K plus proches voisins',
     'dt': 'Arbre de Décision',
     'rf': 'Forêt Aléatoire',
-    'svc': 'SVM (Support Vector Classifier)'
+    'svc': 'SVM (Support Vector Classifier)',
+    'xgb': 'XGBoost'
 }
 DATASET_LABELS = {
     'iris': 'Iris (sklearn)',
