@@ -19,3 +19,8 @@ python main.py --dataset csv --csv_path monjeu.csv --model knn --params n_neighb
 ```bash
 python main.py --dataset svm --svm_path mondataset.svm --model svc --params C=1.0 kernel='rbf' --export svm_svc.csv
 ```
+
+# Exemple GUI ; interface graphique 
+```bash
+python main.py --gui
+```
