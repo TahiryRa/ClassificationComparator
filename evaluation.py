@@ -6,23 +6,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import (accuracy_score, confusion_matrix, precision_score, recall_score, f1_score, roc_auc_score, roc_curve, classification_report)
-
-# Labels lisibles pour modèles et datasets (à utiliser partout)
-MODEL_LABELS = {
-    'logreg': 'Régression Logistique',
-    'knn': 'K plus proches voisins',
-    'dt': 'Arbre de Décision',
-    'rf': 'Forêt Aléatoire',
-    'svc': 'SVM (Support Vector Classifier)',
-    'xgb': 'XGBoost'
-}
-DATASET_LABELS = {
-    'iris': 'Iris (sklearn)',
-    'wine': 'Vin (sklearn)',
-    'breast_cancer': 'Cancer du sein (sklearn)',
-    'csv': 'Fichier CSV personnalisé',
-    'svm': 'Fichier LIBSVM personnalisé'
-}
+from model_registry import CLASSIFIER_LABELS, DATASET_LABELS
 
 def evaluate_model(y_true, y_pred, y_proba=None, average='binary'):
     """
@@ -136,7 +120,7 @@ def plot_confusion_roc_metrics(y_true, y_pred, y_proba, target_names, metrics, m
     axes[2].axis('off')
     info_lines = []
     # Utilisation des labels globaux
-    model_label = MODEL_LABELS.get(model_name, model_name)
+    model_label = CLASSIFIER_LABELS.get(model_name, model_name)
     dataset_label = DATASET_LABELS.get(dataset_name, dataset_name)
     info_lines.append(f"Modèle : {model_label} ({model_name})")
     if model_params:

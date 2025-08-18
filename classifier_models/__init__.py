@@ -45,3 +45,6 @@ def predict_proba_model(model: Model, X_test):
 	Prédit les probabilités (interface commune).
 	"""
 	return model.predict_proba(X_test)
+
+def classifier_metrics(model: Model, y_true, y_pred, y_proba=None, average='binary'):
+	return model.classifier_metrics(y_true, y_pred, y_proba, average=average)

@@ -7,8 +7,9 @@ from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, QPushBu
 from PyQt5.QtCore import Qt
 from data_loader import load_dataset
 from preprocessing import preprocess_data
-from classifier_models import get_model, train_model, predict_model, predict_proba_model
-from evaluation import evaluate_model, plot_confusion_matrix, plot_roc_curve, export_metrics, plot_confusion_and_roc, plot_confusion_roc_metrics, MODEL_LABELS, DATASET_LABELS
+from core import run_classification, run_regression
+from evaluation import plot_confusion_roc_metrics, export_metrics
+from model_registry import get_model_labels, DATASET_LABELS
 from sklearn.model_selection import train_test_split
 
 class ClassificationComparatorGUI(QWidget):
@@ -18,14 +19,17 @@ class ClassificationComparatorGUI(QWidget):
         self.setGeometry(100, 100, 400, 400)
         layout = QVBoxLayout()
 
+        layout.addWidget(QLabel('Tâche :'))
+        self.task_cb = QComboBox()
+        self.task_cb.addItems(['Classification', 'Régression'])
+        layout.addWidget(self.task_cb)
+
         layout.addWidget(QLabel('Jeu de données :'))
         self.dataset_cb = QComboBox()
-        # Utilisation des labels globaux pour l'affichage
         self.dataset_cb.addItems([DATASET_LABELS[k] for k in DATASET_LABELS])
         self.dataset_keys = list(DATASET_LABELS.keys())
         layout.addWidget(self.dataset_cb)
 
-        # Remplacement des labels pour permettre l'édition des chemins
         self.csv_label = QLabel('Chemin du fichier CSV :')
         layout.addWidget(self.csv_label)
         self.csv_path = QLineEdit()
@@ -42,10 +46,9 @@ class ClassificationComparatorGUI(QWidget):
 
         layout.addWidget(QLabel('Modèle :'))
         self.model_cb = QComboBox()
-        # Affichage des labels lisibles pour les modèles
-        self.model_cb.addItems([MODEL_LABELS[k] for k in MODEL_LABELS])
-        self.model_keys = list(MODEL_LABELS.keys())
+        self.model_keys = []
         layout.addWidget(self.model_cb)
+        self.update_model_list()
 
         layout.addWidget(QLabel('Proportion test (0.2 = 20%) :'))
         self.test_size = QLineEdit('0.2')
@@ -58,7 +61,6 @@ class ClassificationComparatorGUI(QWidget):
 
         layout.addWidget(QLabel('Scaling :'))
         self.scaling_cb = QComboBox()
-        # Labels lisibles pour le scaling
         scaling_labels = {
             'none': 'Aucun',
             'standard': 'Standardisation (moyenne=0, écart-type=1)',
@@ -87,7 +89,14 @@ class ClassificationComparatorGUI(QWidget):
         self.setLayout(layout)
 
         self.dataset_cb.currentIndexChanged.connect(self.update_file_inputs)
+        self.task_cb.currentIndexChanged.connect(self.update_model_list)
         self.update_file_inputs()
+    def update_model_list(self):
+        task = 'classification' if self.task_cb.currentIndex() == 0 else 'regression'
+        labels = get_model_labels(task)
+        self.model_cb.clear()
+        self.model_cb.addItems([labels[k] for k in labels])
+        self.model_keys = list(labels.keys())
 
     def choose_csv(self):
         # Désactive complètement la fenêtre de sélection, active la saisie manuelle
@@ -113,7 +122,6 @@ class ClassificationComparatorGUI(QWidget):
             dataset_key = self.dataset_keys[self.dataset_cb.currentIndex()]
             csv_path = self.csv_path.text() if dataset_key == 'csv' else None
             svm_path = self.svm_path.text() if dataset_key == 'svm' else None
-            # Vérification des chemins requis
             if dataset_key == 'csv' and not csv_path:
                 QMessageBox.warning(self, 'Erreur', 'Veuillez saisir le chemin du fichier CSV.')
                 return
@@ -126,7 +134,6 @@ class ClassificationComparatorGUI(QWidget):
             scaling = self.scaling_cb.currentText()
             export_file = self.export_path.text() or None
             roc = self.roc_cb.isChecked()
-            # Lecture et parsing des paramètres du modèle
             params_str = self.model_params.text().strip()
             model_params = {}
             if params_str:
@@ -138,37 +145,49 @@ class ClassificationComparatorGUI(QWidget):
                         except:
                             pass
                         model_params[k] = v
-            X, y, target_names = load_dataset(dataset_key, csv_path, svm_path)
-            scaling_val = None if scaling == 'none' else scaling
-            X_prep = preprocess_data(X, missing_strategy=missing, scaling=scaling_val)
-            X_train, X_test, y_train, y_test = train_test_split(X_prep, y, test_size=test_size, random_state=42, stratify=y)
-            model = get_model(model_name, **model_params)
-            model = train_model(model, X_train, y_train)
-            y_pred = predict_model(model, X_test)
-            y_proba = predict_proba_model(model, X_test) if hasattr(model, 'predict_proba') else None
-            average = 'binary' if len(target_names) == 2 else 'macro'
-            metrics = evaluate_model(y_test, y_pred, y_proba, average=average)
-            # Avant l'appel à plot_confusion_roc_metrics, passe le chemin du fichier en attribut temporaire pour l'affichage
-            if dataset_key == 'csv':
-                import types
-                plot_confusion_roc_metrics._csv_path = csv_path
-            elif dataset_key == 'svm':
-                import types
-                plot_confusion_roc_metrics._svm_path = svm_path
+            task = 'classification' if self.task_cb.currentIndex() == 0 else 'regression'
+            if task == 'classification':
+                result = run_classification(
+                    dataset=dataset_key,
+                    model_name=model_name,
+                    params=model_params,
+                    test_size=test_size,
+                    missing=missing,
+                    scaling=scaling,
+                    csv_path=csv_path,
+                    svm_path=svm_path,
+                    roc=roc
+                )
+                metrics = result['metrics']
+                # Affichage graphique
+                plot_confusion_roc_metrics(
+                    result['y_test'], result['y_pred'], result['y_proba'] if roc else None, result['target_names'], metrics,
+                    model_name=model_name,
+                    model_params=model_params,
+                    dataset_name=dataset_key,
+                    test_size=test_size,
+                    missing_strategy=missing,
+                    scaling=scaling
+                )
             else:
-                if hasattr(plot_confusion_roc_metrics, '_csv_path'):
-                    del plot_confusion_roc_metrics._csv_path
-                if hasattr(plot_confusion_roc_metrics, '_svm_path'):
-                    del plot_confusion_roc_metrics._svm_path
-            plot_confusion_roc_metrics(
-                y_test, y_pred, y_proba if roc else None, target_names, metrics,
-                model_name=model_name,
-                model_params=model_params,
-                dataset_name=dataset_key,
-                test_size=test_size,
-                missing_strategy=missing,
-                scaling=scaling
-            )
+                result = run_regression(
+                    dataset=dataset_key,
+                    model_name=model_name,
+                    params=model_params,
+                    test_size=test_size,
+                    missing=missing,
+                    scaling=scaling,
+                    csv_path=csv_path,
+                    svm_path=svm_path
+                )
+                metrics = result['metrics']
+                import matplotlib.pyplot as plt
+                plt.scatter(result['y_test'], result['y_pred'], alpha=0.7)
+                plt.xlabel('Valeurs réelles')
+                plt.ylabel('Prédictions')
+                plt.title('Comparaison valeurs réelles vs prédictions')
+                plt.plot([min(result['y_test']), max(result['y_test'])], [min(result['y_test']), max(result['y_test'])], 'r--')
+                plt.show()
             if export_file:
                 export_metrics(metrics, export_file)
                 QMessageBox.information(self, 'Export', f"Métriques exportées dans {export_file}")
