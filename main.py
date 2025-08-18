@@ -4,7 +4,7 @@ Fichier principal : interface utilisateur CLI pour comparer des classifieurs.
 import argparse
 from data_loader import load_dataset
 from preprocessing import preprocess_data
-from models import get_model, train_model, predict_model, predict_proba_model
+from classifier_models import get_model, train_model, predict_model, predict_proba_model
 from evaluation import evaluate_model, plot_confusion_matrix, plot_roc_curve, export_metrics, plot_confusion_and_roc, plot_confusion_roc_metrics, MODEL_LABELS, DATASET_LABELS
 from sklearn.model_selection import train_test_split
 

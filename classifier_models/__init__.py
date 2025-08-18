@@ -7,7 +7,7 @@ from .svc import SVCModel
 from .xgboost_model import XGBoostModel
 
 
-# Fonctions utilitaires pour l'accès direct depuis le package models
+# Fonctions utilitaires pour l'accès direct depuis le package classifier_models
 def get_model(name: str, **params):
 	"""
 	Retourne une instance de la classe modèle choisie avec paramètres.
