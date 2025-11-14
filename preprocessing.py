@@ -15,6 +15,11 @@ def preprocess_data(X: pd.DataFrame, missing_strategy='mean', scaling=None):
     Returns:
         X_prep (pd.DataFrame): Données prétraitées.
     """
+    if X is None :
+        raise ValueError("Les données d'entrée (X) sont None.")
+    if X.empty:
+        raise ValueError("Les données d'entrée (X) sont vides")
+
     # Imputation des valeurs manquantes
     imputer = SimpleImputer(strategy=missing_strategy)
     X_imp = pd.DataFrame(imputer.fit_transform(X), columns=X.columns)

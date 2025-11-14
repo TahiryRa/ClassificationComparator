@@ -3,6 +3,7 @@ Interface graphique simple pour ClassificationComparator.
 """
 import sys
 import os
+import traceback
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, QPushButton, QFileDialog, QComboBox, QLineEdit, QCheckBox, QMessageBox)
 from PyQt5.QtCore import Qt
 from data_loader import load_dataset
@@ -192,6 +193,8 @@ class ClassificationComparatorGUI(QWidget):
                 export_metrics(metrics, export_file)
                 QMessageBox.information(self, 'Export', f"Métriques exportées dans {export_file}")
         except Exception as e:
+            
+            traceback.print_exc()
             QMessageBox.critical(self, 'Erreur', str(e))
 
 def run_gui():

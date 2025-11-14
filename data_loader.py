@@ -29,7 +29,8 @@ def load_dataset(name: str, csv_path: str = None, svm_path: str = None):
         X, y = data.data, data.target
         target_names = data.target_names
     elif name == 'csv' and csv_path:
-        df = pd.read_csv(csv_path)
+        import pandas as pd
+        df = pd.read_csv(csv_path, sep=';')
         X = df.iloc[:, :-1]
         y = df.iloc[:, -1]
         target_names = y.unique().tolist()

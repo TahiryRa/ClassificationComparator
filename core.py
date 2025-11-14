@@ -5,7 +5,7 @@ Utilisable par la CLI et la GUI.
 from data_loader import load_dataset
 from preprocessing import preprocess_data
 from sklearn.model_selection import train_test_split
-from evaluation import evaluate_model, plot_confusion_roc_metrics, export_metrics
+from evaluation import plot_confusion_roc_metrics, export_metrics
 from regressor_models import get_regressor, train_regressor, predict_regressor, regressor_metrics
 from classifier_models import get_model, train_model, predict_model, predict_proba_model, classifier_metrics
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
