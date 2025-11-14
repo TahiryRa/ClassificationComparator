@@ -51,7 +51,6 @@ coverage.xml
 .dmypy.json
 
 # VS Code
-.vscode/
 
 # Data files
 *.csv
@@ -69,3 +68,4 @@ Thumbs.db
 .env
 .env.*
 .venv
+
