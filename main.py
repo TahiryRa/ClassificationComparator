@@ -2,6 +2,7 @@
 Fichier principal : interface utilisateur CLI pour comparer des classifieurs.
 """
 import argparse
+import ast
 from core import run_classification, run_regression
 from evaluation import plot_confusion_roc_metrics, export_metrics
 from model_registry import DATASET_LABELS 
@@ -42,8 +43,9 @@ def main():
         for p in args.params:
             k, v = p.split('=')
             try:
-                v = eval(v)
-            except:
+                v = ast.literal_eval(v)
+            except (ValueError, SyntaxError):
+                # keep as string if it cannot be parsed as a Python literal
                 pass
             model_params[k] = v
 

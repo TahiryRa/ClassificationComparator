@@ -9,42 +9,50 @@ from .xgboost_model import XGBoostModel
 
 # Fonctions utilitaires pour l'accès direct depuis le package classifier_models
 def get_model(name: str, **params):
-	"""
-	Retourne une instance de la classe modèle choisie avec paramètres.
-	"""
-	if name == 'logreg':
-		return LogisticRegressionModel(**params)
-	elif name == 'knn':
-		return KNNModel(**params)
-	elif name == 'dt':
-		return DecisionTreeModel(**params)
-	elif name == 'rf':
-		return RandomForestModel(**params)
-	elif name == 'svc':
-		return SVCModel(**params)
-	elif name == 'xgb':
-		return XGBoostModel(**params)
-	else:
-		raise ValueError("Modèle inconnu.")
+
+    """
+    Retourne une instance de la classe modèle choisie avec paramètres.
+    """
+    if name == 'logreg':
+        return LogisticRegressionModel(**params)
+    elif name == 'knn':
+        return KNNModel(**params)
+    elif name == 'dt':
+        return DecisionTreeModel(**params)
+    elif name == 'rf':
+        return RandomForestModel(**params)
+    elif name == 'svc':
+        return SVCModel(**params)
+    elif name == 'xgb':
+        return XGBoostModel(**params)
+    else:
+        raise ValueError("Modèle inconnu.")
 
 def train_model(model: Model, X_train, y_train):
-	"""
-	Entraîne le modèle (interface commune).
-	"""
-	model.fit(X_train, y_train)
-	return model
+    """
+    Entraîne le modèle (interface commune).
+    """
+    model.fit(X_train, y_train)
+    return model
 
 def predict_model(model: Model, X_test):
-	"""
-	Prédit les classes sur X_test (interface commune).
-	"""
-	return model.predict(X_test)
+    """
+    Prédit les classes sur X_test (interface commune).
+    """
+    return model.predict(X_test)
 
 def predict_proba_model(model: Model, X_test):
-	"""
-	Prédit les probabilités (interface commune).
-	"""
-	return model.predict_proba(X_test)
+    """
+    Prédit les probabilités (interface commune).
+    """
+    return model.predict_proba(X_test)
+
 
 def classifier_metrics(model: Model, y_true, y_pred, y_proba=None, average='binary'):
-	return model.classifier_metrics(y_true, y_pred, y_proba, average=average)
+    """
+    Interface commune pour obtenir les métriques d'un modèle.
+    Utilise la fonction centralisée dans `evaluation` pour éviter duplication
+    et problèmes d'import circulaire.
+    """
+    from evaluation import default_classifier_metrics
+    return default_classifier_metrics(y_true, y_pred, y_proba, average=average)

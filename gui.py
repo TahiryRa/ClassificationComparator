@@ -4,6 +4,7 @@ Interface graphique simple pour ClassificationComparator.
 import sys
 import os
 import traceback
+import ast
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, QPushButton, QFileDialog, QComboBox, QLineEdit, QCheckBox, QMessageBox)
 from PyQt5.QtCore import Qt
 from data_loader import load_dataset
@@ -132,7 +133,8 @@ class ClassificationComparatorGUI(QWidget):
             model_name = self.model_keys[self.model_cb.currentIndex()]
             test_size = float(self.test_size.text())
             missing = self.missing_cb.currentText()
-            scaling = self.scaling_cb.currentText()
+            # Utiliser la clé backend correspondant au label affiché
+            scaling = self.scaling_keys[self.scaling_cb.currentIndex()]
             export_file = self.export_path.text() or None
             roc = self.roc_cb.isChecked()
             params_str = self.model_params.text().strip()
@@ -142,8 +144,8 @@ class ClassificationComparatorGUI(QWidget):
                     if '=' in p:
                         k, v = p.split('=', 1)
                         try:
-                            v = eval(v)
-                        except:
+                            v = ast.literal_eval(v)
+                        except (ValueError, SyntaxError):
                             pass
                         model_params[k] = v
             task = 'classification' if self.task_cb.currentIndex() == 0 else 'regression'

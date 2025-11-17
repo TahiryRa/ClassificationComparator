@@ -8,6 +8,26 @@ import seaborn as sns
 from sklearn.metrics import (confusion_matrix, roc_curve)
 from model_registry import CLASSIFIER_LABELS, DATASET_LABELS
 
+
+def default_classifier_metrics(y_true, y_pred, y_proba=None, average='binary'):
+    """
+    Calcul centralisé des métriques de classification utilisé par les modèles.
+    """
+    from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+    import numpy as np
+    metrics = {
+        'accuracy': accuracy_score(y_true, y_pred),
+        'precision': precision_score(y_true, y_pred, average=average, zero_division=0),
+        'recall': recall_score(y_true, y_pred, average=average, zero_division=0),
+        'f1_score': f1_score(y_true, y_pred, average=average, zero_division=0),
+    }
+    if y_proba is not None and len(np.unique(y_true)) == 2:
+        if getattr(y_proba, 'ndim', None) == 1:
+            metrics['roc_auc'] = roc_auc_score(y_true, y_proba)
+        else:
+            metrics['roc_auc'] = roc_auc_score(y_true, y_proba[:, 1])
+    return metrics
+
 def export_metrics(metrics: dict, filename: str):
     """
     Exporte les métriques dans un fichier CSV ou TXT.
@@ -16,7 +36,9 @@ def export_metrics(metrics: dict, filename: str):
     if filename.endswith('.csv'):
         df.to_csv(filename, index=False)
     else:
-        df.to_string(open(filename, 'w'))
+        # Utiliser un context manager pour s'assurer de la fermeture du fichier
+        with open(filename, 'w') as f:
+            f.write(df.to_string())
 
 def plot_confusion_matrix_panel(y_true, y_pred, target_names, axes, i):
     """

@@ -37,11 +37,13 @@ def run_regression(dataset, model_name, params, test_size, missing, scaling, csv
     X, y, target_names = load_dataset(dataset, csv_path, svm_path)
     scaling_val = None if scaling == 'none' else scaling
     X_prep = preprocess_data(X, missing_strategy=missing, scaling=scaling_val)
-    X_train, X_test, y_train, y_test = train_test_split(X_prep, y, test_size=test_size, random_state=42, stratify=y)
+    # Pour la régression, on ne peut pas utiliser `stratify=y` (y est continu)
+    X_train, X_test, y_train, y_test = train_test_split(X_prep, y, test_size=test_size, random_state=42)
     model = get_regressor(model_name, **params)
     model = train_regressor(model, X_train, y_train)
     y_pred = predict_regressor(model, X_test)
-    metrics = regressor_metrics(y_test, y_pred)
+    # regressor_metrics attendu: (model, y_true, y_pred)
+    metrics = regressor_metrics(model, y_test, y_pred)
     return {
         'model': model,
         'X_test': X_test,

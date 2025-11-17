@@ -16,9 +16,11 @@ class Model(ABC):
     def predict_proba(self, X_test):
         pass
 
-    @abstractmethod
     def classifier_metrics(self, y_true, y_pred, y_proba=None, average='binary'):
         """
-        Calcule et retourne les métriques de classification pour ce modèle.
+        Implémentation par défaut des métriques de classification.
+        Les classes modèles peuvent s'en remettre à cette méthode au
+        lieu d'implémenter leur propre méthode (réduction de duplication).
         """
-        pass
+        from evaluation import default_classifier_metrics
+        return default_classifier_metrics(y_true, y_pred, y_proba, average=average)
