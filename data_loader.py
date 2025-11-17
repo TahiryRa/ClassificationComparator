@@ -30,10 +30,23 @@ def load_dataset(name: str, csv_path: str = None, svm_path: str = None):
         target_names = data.target_names
     elif name == 'csv' and csv_path:
         import pandas as pd
-        df = pd.read_csv(csv_path, sep=';')
-        X = df.iloc[:, :-1]
-        y = df.iloc[:, -1]
-        target_names = y.unique().tolist()
+        # Try common separators: comma then semicolon
+        last_err = None
+        for sep in [',', ';']:
+            try:
+                df = pd.read_csv(csv_path, sep=sep)
+                # Basic sanity: must have at least 2 columns
+                if df.shape[1] < 2:
+                    raise ValueError(f'CSV parsed with separator "{sep}" but contains less than 2 columns')
+                X = df.iloc[:, :-1]
+                y = df.iloc[:, -1]
+                target_names = y.unique().tolist()
+                break
+            except Exception as e:
+                last_err = e
+        else:
+            # If both attempts failed
+            raise ValueError(f"Échec lecture CSV '{csv_path}': {last_err}")
     elif name == 'svm' and svm_path:
         from sklearn.datasets import load_svmlight_file
         X_sparse, y = load_svmlight_file(svm_path)

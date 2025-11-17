@@ -69,3 +69,4 @@ Thumbs.db
 .env.*
 .venv
 challengedata.ens.fr/
+.cc_gui_config.json

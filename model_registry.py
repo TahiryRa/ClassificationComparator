@@ -41,3 +41,48 @@ def get_model_labels(task):
 
 def get_model_getter(task):
     return TASKS[task]['getter']
+
+
+# Specification of model parameters for the parameter editor UI.
+# Each entry is a list of parameter specs with keys:
+# - name: parameter name (str)
+# - type: 'int'|'float'|'str'|'bool' (str)
+# - default: default value
+# - choices: optional list of allowed values (if present treated as choice)
+# - min, max: optional numeric bounds
+# - help: short help string
+MODEL_PARAM_SPECS = {
+    'knn': [
+        {'name': 'n_neighbors', 'type': 'int', 'default': 5, 'min': 1, 'max': 100, 'help': "Nombre de voisins"},
+        {'name': 'weights', 'type': 'str', 'default': 'uniform', 'choices': ['uniform', 'distance'], 'help': 'Poids des voisins'},
+        {'name': 'algorithm', 'type': 'str', 'default': 'auto', 'choices': ['auto', 'ball_tree', 'kd_tree', 'brute'], 'help': 'Algorithme de recherche'}
+    ],
+    'logreg': [
+        {'name': 'C', 'type': 'float', 'default': 1.0, 'min': 0.0, 'max': 1000.0, 'help': 'Inverse de la régularisation'},
+        {'name': 'solver', 'type': 'str', 'default': 'lbfgs', 'choices': ['lbfgs', 'liblinear', 'saga', 'sag', 'newton-cg'], 'help': 'Solveur'}
+    ],
+    'dt': [
+        {'name': 'max_depth', 'type': 'int', 'default': None, 'min': 1, 'max': 100, 'help': 'Profondeur maximale de l\'arbre'},
+        {'name': 'criterion', 'type': 'str', 'default': 'gini', 'choices': ['gini', 'entropy'], 'help': 'Critère de séparation'}
+    ],
+    'rf': [
+        {'name': 'n_estimators', 'type': 'int', 'default': 100, 'min': 1, 'max': 1000, 'help': 'Nombre d\'arbres'},
+        {'name': 'max_depth', 'type': 'int', 'default': None, 'min': 1, 'max': 100, 'help': 'Profondeur maximale'}
+    ],
+    'svc': [
+        {'name': 'C', 'type': 'float', 'default': 1.0, 'min': 0.0, 'max': 1000.0, 'help': 'Paramètre C'},
+        {'name': 'kernel', 'type': 'str', 'default': 'rbf', 'choices': ['linear', 'rbf', 'poly', 'sigmoid'], 'help': 'Noyau du SVM'},
+        {'name': 'gamma', 'type': 'str', 'default': 'scale', 'choices': ['scale', 'auto'], 'help': 'Paramètre gamma'}
+    ],
+    'xgb': [
+        {'name': 'n_estimators', 'type': 'int', 'default': 100, 'min': 1, 'max': 1000, 'help': 'Nombre d\'estimators'},
+        {'name': 'max_depth', 'type': 'int', 'default': 3, 'min': 1, 'max': 15, 'help': 'Profondeur maximale'},
+        {'name': 'learning_rate', 'type': 'float', 'default': 0.1, 'min': 0.0, 'max': 1.0, 'help': 'Taux d\'apprentissage'}
+    ],
+    'linear': [
+        {'name': 'fit_intercept', 'type': 'bool', 'default': True, 'help': 'Fit intercept'}
+    ]
+}
+
+def get_model_param_spec(model_key: str):
+    return MODEL_PARAM_SPECS.get(model_key, [])
