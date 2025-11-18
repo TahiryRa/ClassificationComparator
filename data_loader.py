@@ -8,8 +8,8 @@ def load_dataset(name: str, csv_path: str = None, svm_path: str = None):
     """
     Charge un jeu de données par nom, depuis un CSV utilisateur ou un fichier SVM (libsvm).
     Args:
-        name (str): Nom du dataset ('iris', 'wine', 'breast_cancer', 'csv', 'svm').
-        csv_path (str): Chemin du fichier CSV si name == 'csv'.
+        name (str): Nom du dataset ('iris', 'wine', 'breast_cancer', 'csv_comma', 'csv_semicolon', 'svm').
+        csv_path (str): Chemin du fichier CSV si name startswith 'csv'.
         svm_path (str): Chemin du fichier SVM si name == 'svm'.
     Returns:
         X (pd.DataFrame): Features.
@@ -28,25 +28,20 @@ def load_dataset(name: str, csv_path: str = None, svm_path: str = None):
         data = datasets.load_breast_cancer(as_frame=True)
         X, y = data.data, data.target
         target_names = data.target_names
-    elif name == 'csv' and csv_path:
+    elif name in ('csv_comma', 'csv_semicolon') and csv_path:
         import pandas as pd
-        # Try common separators: comma then semicolon
-        last_err = None
-        for sep in [',', ';']:
-            try:
-                df = pd.read_csv(csv_path, sep=sep)
-                # Basic sanity: must have at least 2 columns
-                if df.shape[1] < 2:
-                    raise ValueError(f'CSV parsed with separator "{sep}" but contains less than 2 columns')
-                X = df.iloc[:, :-1]
-                y = df.iloc[:, -1]
-                target_names = y.unique().tolist()
-                break
-            except Exception as e:
-                last_err = e
-        else:
-            # If both attempts failed
-            raise ValueError(f"Échec lecture CSV '{csv_path}': {last_err}")
+        # Explicit separator chosen by dataset name
+        sep = ',' if name == 'csv_comma' else ';'
+        try:
+            df = pd.read_csv(csv_path, sep=sep)
+            # Basic sanity: must have at least 2 columns
+            if df.shape[1] < 2:
+                raise ValueError(f'CSV parsed with separator "{sep}" but contains less than 2 columns')
+            X = df.iloc[:, :-1]
+            y = df.iloc[:, -1]
+            target_names = y.unique().tolist()
+        except Exception as e:
+            raise ValueError(f"Échec lecture CSV '{csv_path}' avec séparateur '{sep}': {e}")
     elif name == 'svm' and svm_path:
         from sklearn.datasets import load_svmlight_file
         X_sparse, y = load_svmlight_file(svm_path)

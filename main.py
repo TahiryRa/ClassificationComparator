@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description="Comparateur d'algorithmes de classification et régression.")
     parser.add_argument('--gui', action='store_true', help='Lancer l\'interface graphique')
     parser.add_argument('--task', choices=['classification', 'regression'], default='classification', help='Type de tâche')
-    parser.add_argument('--dataset', choices=['iris', 'wine', 'breast_cancer', 'csv', 'svm'], help='Jeu de données à utiliser')
+    parser.add_argument('--dataset', choices=['iris', 'wine', 'breast_cancer', 'csv_comma', 'csv_semicolon', 'svm'], help='Jeu de données à utiliser')
     parser.add_argument('--csv_path', type=str, help='Chemin du CSV personnalisé')
     parser.add_argument('--svm_path', type=str, help='Chemin du fichier SVM (libsvm)')
     parser.add_argument('--model', help='Modèle à utiliser (classification: logreg, knn, dt, rf, svc, xgb | regression: linear, ...)')
@@ -110,5 +110,5 @@ if __name__ == "__main__":
 """
 Exemple d'utilisation :
 python main.py --dataset iris --model logreg --scaling standard --test_size 0.2 --roc --export resultats.csv
-python main.py --dataset csv --csv_path monjeu.csv --model rf --params n_estimators=100 max_depth=5
+python main.py --dataset csv_comma --csv_path monjeu.csv --model rf --params n_estimators=100 max_depth=5
 """

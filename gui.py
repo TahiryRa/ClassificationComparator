@@ -147,10 +147,12 @@ class ClassificationComparatorGUI(QWidget):
     def update_file_inputs(self):
         # Utilise l'index pour obtenir la clé du dataset
         dataset_key = self.dataset_keys[self.dataset_cb.currentIndex()]
-        self.csv_label.setEnabled(dataset_key == 'csv')
-        self.csv_path.setEnabled(dataset_key == 'csv')
+        # CSV controls enabled for any csv variant (csv_comma, csv_semicolon)
+        is_csv = str(dataset_key).startswith('csv')
+        self.csv_label.setEnabled(is_csv)
+        self.csv_path.setEnabled(is_csv)
         try:
-            self.csv_btn.setEnabled(dataset_key == 'csv')
+            self.csv_btn.setEnabled(is_csv)
         except Exception:
             pass
         self.svm_label.setEnabled(dataset_key == 'svm')
@@ -186,9 +188,9 @@ class ClassificationComparatorGUI(QWidget):
     def run_comparison(self):
         try:
             dataset_key = self.dataset_keys[self.dataset_cb.currentIndex()]
-            csv_path = self.csv_path.text() if dataset_key == 'csv' else None
+            csv_path = self.csv_path.text() if str(dataset_key).startswith('csv') else None
             svm_path = self.svm_path.text() if dataset_key == 'svm' else None
-            if dataset_key == 'csv' and not csv_path:
+            if str(dataset_key).startswith('csv') and not csv_path:
                 QMessageBox.warning(self, 'Erreur', 'Veuillez saisir le chemin du fichier CSV.')
                 return
             if dataset_key == 'svm' and not svm_path:
@@ -205,7 +207,7 @@ class ClassificationComparatorGUI(QWidget):
                 QMessageBox.warning(self, 'Erreur', 'La proportion de test doit être entre 0 et 1 (ex: 0.2).')
                 return
             # Validate files exist when provided
-            if dataset_key == 'csv' and csv_path and not os.path.exists(csv_path):
+            if str(dataset_key).startswith('csv') and csv_path and not os.path.exists(csv_path):
                 QMessageBox.warning(self, 'Erreur', f"Le fichier CSV '{csv_path}' n'existe pas.")
                 return
             if dataset_key == 'svm' and svm_path and not os.path.exists(svm_path):
