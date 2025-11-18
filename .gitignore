@@ -70,3 +70,4 @@ Thumbs.db
 .venv
 challengedata.ens.fr/
 .cc_gui_config.json
+catboost_info/

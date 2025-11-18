@@ -27,6 +27,10 @@ class FilePickerDialog(QDialog):
         top_row.addWidget(QLabel('Chemin:'))
         self.path_edit = QLineEdit(start_dir)
         top_row.addWidget(self.path_edit)
+        parent_btn = QPushButton('Parent')
+        parent_btn.clicked.connect(self.on_parent)
+        top_row.addWidget(parent_btn)
+
         go_btn = QPushButton('Aller')
         go_btn.clicked.connect(self.on_go)
         top_row.addWidget(go_btn)
@@ -73,9 +77,35 @@ class FilePickerDialog(QDialog):
             if os.path.isdir(d):
                 self.view.setRootIndex(self.model.index(d))
 
+    def on_parent(self):
+        # Navigate to the parent directory of the current view root
+        try:
+            root_idx = self.view.rootIndex()
+            if not root_idx.isValid():
+                # fallback to path in QLineEdit
+                current = self.path_edit.text().strip()
+            else:
+                current = self.model.filePath(root_idx)
+
+            parent = os.path.dirname(current)
+            if parent and os.path.isdir(parent):
+                self.view.setRootIndex(self.model.index(parent))
+                self.path_edit.setText(parent)
+        except Exception:
+            # keep behavior simple: ignore errors
+            pass
+
     def on_double_click(self, index):
-        # If double-clicked is a file, accept
-        if not self.model.isDir(index):
+        # If double-clicked is a directory, enter it; if it's a file, accept
+        if not index.isValid():
+            return
+
+        if self.model.isDir(index):
+            path = self.model.filePath(index)
+            # set the view root to the clicked directory and update the path edit
+            self.view.setRootIndex(index)
+            self.path_edit.setText(path)
+        else:
             self.accept()
 
     def selected_file(self):
