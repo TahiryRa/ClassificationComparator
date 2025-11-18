@@ -4,4 +4,7 @@ numpy
 matplotlib
 seaborn
 xgboost
+lightgbm
+catboost
+torch
 PyQt5
