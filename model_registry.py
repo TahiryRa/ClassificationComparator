@@ -16,6 +16,7 @@ DATASET_LABELS = {
 
 REGRESSION_LABELS = {
     'linear': 'Régression Linéaire',
+    'ridge': 'Ridge Regression'
     # Ajoutez d'autres labels ici
 }
 CLASSIFIER_LABELS = {
@@ -23,6 +24,7 @@ CLASSIFIER_LABELS = {
     'knn': 'K plus proches voisins',
     'dt': 'Arbre de Décision',
     'rf': 'Forêt Aléatoire',
+    'nb': 'Naive Bayes (Gaussian)',
     'svc': 'SVM (Support Vector Classifier)',
     'xgb': 'XGBoost'
 }
@@ -80,8 +82,26 @@ MODEL_PARAM_SPECS = {
         {'name': 'max_depth', 'type': 'int', 'default': 3, 'min': 1, 'max': 15, 'help': 'Profondeur maximale'},
         {'name': 'learning_rate', 'type': 'float', 'default': 0.1, 'min': 0.0, 'max': 1.0, 'help': 'Taux d\'apprentissage'}
     ],
+    'nb': [
+        {'name': 'var_smoothing', 'type': 'float', 'default': 1e-9, 'min': 0.0, 'max': 1.0, 'help': 'Smoothing pour GaussianNB'}
+    ],
+    'gb': [
+        {'name': 'n_estimators', 'type': 'int', 'default': 100, 'min': 1, 'max': 1000, 'help': "Nombre d'arbres"},
+        {'name': 'learning_rate', 'type': 'float', 'default': 0.1, 'min': 0.0, 'max': 1.0, 'help': 'Taux d\'apprentissage'},
+        {'name': 'max_depth', 'type': 'int', 'default': 3, 'min': 1, 'max': 15, 'help': 'Profondeur maximale'}
+    ],
     'linear': [
         {'name': 'fit_intercept', 'type': 'bool', 'default': True, 'help': 'Fit intercept'}
+    ]
+
+    , 'ridge': [
+        {'name': 'alpha', 'type': 'float', 'default': 1.0, 'min': 0.0, 'max': 1000.0, 'help': 'Coefficient de régularisation'},
+        {'name': 'fit_intercept', 'type': 'bool', 'default': True, 'help': 'Fit intercept'}
+    ]
+
+    , 'rf_reg': [
+        {'name': 'n_estimators', 'type': 'int', 'default': 100, 'min': 1, 'max': 1000, 'help': "Nombre d'arbres"},
+        {'name': 'max_depth', 'type': 'int', 'default': None, 'min': 1, 'max': 100, 'help': 'Profondeur maximale'}
     ]
 }
 

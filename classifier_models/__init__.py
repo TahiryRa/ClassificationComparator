@@ -5,6 +5,8 @@ from .decision_tree import DecisionTreeModel
 from .random_forest import RandomForestModel
 from .svc import SVCModel
 from .xgboost_model import XGBoostModel
+from .gaussian_nb import GaussianNBModel
+from .gradient_boosting import GradientBoostingModel
 
 
 # Fonctions utilitaires pour l'accès direct depuis le package classifier_models
@@ -25,6 +27,10 @@ def get_model(name: str, **params):
         return SVCModel(**params)
     elif name == 'xgb':
         return XGBoostModel(**params)
+    elif name == 'nb':
+        return GaussianNBModel(**params)
+    elif name == 'gb':
+        return GradientBoostingModel(**params)
     else:
         raise ValueError("Modèle inconnu.")
 

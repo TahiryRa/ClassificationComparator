@@ -1,11 +1,14 @@
 
 from .base import BaseRegressor
 from .linear_regressor import LinearRegressor
+from .ridge_regressor import RidgeRegressor
+from .random_forest_regressor import RandomForestRegressorModel
 
 # Ajoutez ici d'autres modèles de régression si besoin
 REGRESSOR_MODELS = {
     'linear': LinearRegressor,
-    # 'ridge': RidgeRegressor, ...
+    'ridge': RidgeRegressor,
+    'rf_reg': RandomForestRegressorModel,
 }
 
 
