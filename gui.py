@@ -247,7 +247,8 @@ class ClassificationComparatorGUI(QWidget):
                     dataset_name=dataset_key,
                     test_size=test_size,
                     missing_strategy=missing,
-                    scaling=scaling
+                    scaling=scaling,
+                    dataset_path=(csv_path if str(dataset_key).startswith('csv') else (svm_path if dataset_key == 'svm' else None))
                 )
             else:
                 result = run_regression(

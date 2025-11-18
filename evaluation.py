@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
 from sklearn.metrics import (confusion_matrix, roc_curve)
 from model_registry import CLASSIFIER_LABELS, DATASET_LABELS
 
@@ -66,7 +67,7 @@ def plot_roc_panel(y_true, y_proba, axes, i):
     else:
         axes[i].axis('off')
 
-def plot_infos_metrics_panel(metrics, model_name, model_params, dataset_name, test_size, missing_strategy, scaling, axes, i):
+def plot_infos_metrics_panel(metrics, model_name, model_params, dataset_name, test_size, missing_strategy, scaling, axes, i, dataset_path=None):
     """
     Affiche les infos du test et les métriques sur le subplot axes[i].
     """
@@ -80,6 +81,8 @@ def plot_infos_metrics_panel(metrics, model_name, model_params, dataset_name, te
         params_str = ', '.join([f"{k}={repr(v)}" for k, v in model_params.items()])
         info_lines.append(f"Paramètres : {params_str}")
     info_lines.append(f"Données : {dataset_label} ({dataset_name})")
+    if dataset_path:
+        info_lines.append(f"Fichier : {os.path.basename(dataset_path)}")
     info_lines.append(f"Test size : {test_size}")
     info_lines.append(f"Manquants : {missing_strategy}")
     info_lines.append(f"Scaling : {scaling}")
@@ -90,7 +93,7 @@ def plot_infos_metrics_panel(metrics, model_name, model_params, dataset_name, te
     axes[i].text(0, 0.5, metrics_text, fontsize=12, va='center', ha='left', fontfamily='monospace')
     axes[i].set_title('Infos & Métriques')
 
-def plot_confusion_roc_metrics(y_true, y_pred, y_proba, target_names, metrics, model_name, model_params, dataset_name, test_size, missing_strategy, scaling):
+def plot_confusion_roc_metrics(y_true, y_pred, y_proba, target_names, metrics, model_name, model_params, dataset_name, test_size, missing_strategy, scaling, dataset_path=None):
     """
     Affiche la matrice de confusion, la courbe ROC (si binaire) et les métriques + infos du test côte à côte.
     """
@@ -98,6 +101,6 @@ def plot_confusion_roc_metrics(y_true, y_pred, y_proba, target_names, metrics, m
     fig, axes = plt.subplots(1, n_panels, figsize=(18, 5))
     plot_confusion_matrix_panel(y_true, y_pred, target_names, axes, 2)
     plot_roc_panel(y_true, y_proba, axes, 1)
-    plot_infos_metrics_panel(metrics, model_name, model_params, dataset_name, test_size, missing_strategy, scaling, axes, 0)
+    plot_infos_metrics_panel(metrics, model_name, model_params, dataset_name, test_size, missing_strategy, scaling, axes, 0, dataset_path=dataset_path)
     plt.tight_layout()
     plt.show()

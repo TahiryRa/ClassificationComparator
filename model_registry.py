@@ -8,8 +8,8 @@ DATASET_LABELS = {
     'iris': 'Iris (sklearn)',
     'wine': 'Vin (sklearn)',
     'breast_cancer': 'Cancer du sein (sklearn)',
-    'csv_comma': 'Fichier CSV personnalisé (virgule)',
-    'csv_semicolon': 'Fichier CSV personnalisé (point-virgule)',
+    'csv_comma': 'Fichier CSV (virgule)',
+    'csv_semicolon': 'Fichier CSV (point-virgule)',
     'svm': 'Fichier LIBSVM personnalisé'
 }
 

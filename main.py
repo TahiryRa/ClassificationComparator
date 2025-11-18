@@ -72,7 +72,8 @@ def main():
             dataset_name=args.dataset,
             test_size=args.test_size,
             missing_strategy=args.missing,
-            scaling=args.scaling
+            scaling=args.scaling,
+            dataset_path=(args.csv_path if str(args.dataset).startswith('csv') else (args.svm_path if args.dataset == 'svm' else None))
         )
         metrics = result['metrics']
     elif args.task == 'regression':
