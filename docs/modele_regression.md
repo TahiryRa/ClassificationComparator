@@ -2,6 +2,11 @@
 
 > Niveau de détail: C (approfondi). Focalisation sur hyperparamètres, usages, avantages, limites, stratégies de tuning. Pas de code exécutable.
 
+## Introduction
+La régression est une tâche d'apprentissage supervisé visant à prédire une variable continue (quantitative) à partir de caractéristiques explicatives. Contrairement à la classification (sortie discrète), la sortie d'un modèle de régression est une valeur numérique dont l'erreur se mesure sur une échelle continue. Les objectifs clés incluent: minimiser l'erreur de prédiction, conserver une bonne capacité de généralisation (éviter sur-ajustement), et gérer la structure des données (multicolinéarité, outliers, hétéroscédasticité).
+
+Types courants: régression linéaire (relation linéaire coefficients + intercept), régression réguliarisée (Ridge, Lasso, ElasticNet), modèles non linéaires ou à interactions implicites (arbres, boosting, réseaux de neurones), et méthodes à noyaux (SVR). Les métriques usuelles (MSE, RMSE, MAE, R²) capturent différentes facettes: sensibilité aux grands écarts (MSE), robustesse aux outliers (MAE), proportion de variance expliquée (R²). Le tuning consiste à équilibrer biais/variance via profondeur, régularisation, structure des ensembles et taux d'apprentissage. Les sections suivantes détaillent pour chaque modèle ses hyperparamètres essentiels, avantages, limites et stratégies de tuning.
+
 ## Table des matières
 1. Interface commune
 2. Catégorisation des hyperparamètres

@@ -2,6 +2,13 @@
 
 > Niveau de détail: C (approfondi). Pas d'extraits de code exécutables; focus sur paramètres, usages, avantages, limites et gestion du déséquilibre.
 
+## Introduction
+La classification est une tâche d'apprentissage supervisé consistant à prédire une étiquette discrète (catégorie) à partir de caractéristiques (features) d'observations. On distingue principalement:
+- Classification binaire (2 classes), multi-classe (>2 classes mutuellement exclusives) et multi-label (plusieurs étiquettes simultanément possibles).
+- Sortie du modèle: soit un label direct, soit un vecteur de probabilités par classe (somme = 1) permettant un ajustement ultérieur du seuil de décision.
+
+Objectifs centraux: bonne séparation des classes, calibration correcte des probabilités, robustesse aux déséquilibres. Les métriques courantes (accuracy, précision, rappel, F1, ROC AUC, PR AUC) évaluent des aspects différents; pour données déséquilibrées, PR AUC, rappel minoritaire et F1 pondéré deviennent prioritaires. Contrairement à la régression qui prédit une valeur continue, la classification travaille sur un espace de sortie discret où la frontière de décision (fonction de séparation) et la gestion du seuil influencent fortement les performances opérationnelles. Les sections suivantes détaillent pour chaque famille de modèle les hyperparamètres, avantages, limites et stratégies face au déséquilibre des classes.
+
 ## Table des matières
 1. Vue d'ensemble & interface commune
 2. Catégorisation des hyperparamètres
