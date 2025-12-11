@@ -33,6 +33,7 @@ CLASSIFIER_LABELS = {
     'dt': 'Arbre de Décision',
     'rf': 'Forêt Aléatoire',
     'nb': 'Naive Bayes (Gaussian)',
+    'gb': 'Gradient Boosting',
     'svc': 'SVM (Support Vector Classifier)',
     'xgb': 'XGBoost',
     'adaboost': 'AdaBoost',

@@ -2,11 +2,20 @@ from .base import BaseRegressor
 from sklearn.linear_model import LinearRegression
 
 class LinearRegressor(BaseRegressor):
-    def __init__(self):
-        self.model = LinearRegression()
+    def __init__(
+        self,
+        fit_intercept: bool = True,
+
+    ):
+        # Forward provided parameters to sklearn's LinearRegression
+        self.model = LinearRegression(
+            fit_intercept=fit_intercept,
+
+        )
 
     def fit(self, X, y):
         self.model.fit(X, y)
+        return self
 
     def predict(self, X):
         return self.model.predict(X)
