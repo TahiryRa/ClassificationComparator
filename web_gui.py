@@ -8,6 +8,7 @@ import seaborn as sns
 import os
 import json
 import traceback
+import tempfile
 from core import run_classification, run_regression
 from model_registry import get_model_labels, DATASET_LABELS, get_model_param_spec
 from evaluation import export_metrics
@@ -91,10 +92,10 @@ def main():
             help="Le fichier doit avoir la colonne cible en dernière position"
         )
         if csv_file is not None:
-            # Sauvegarder temporairement le fichier
-            csv_path = f"/tmp/{csv_file.name}"
-            with open(csv_path, "wb") as f:
-                f.write(csv_file.getbuffer())
+            # Utiliser tempfile pour la sécurité et la compatibilité cross-platform
+            with tempfile.NamedTemporaryFile(mode='wb', suffix='.csv', delete=False) as tmp_file:
+                tmp_file.write(csv_file.getbuffer())
+                csv_path = tmp_file.name
     
     if dataset_key == 'svm':
         svm_file = st.sidebar.file_uploader(
@@ -103,9 +104,10 @@ def main():
             help="Format LIBSVM"
         )
         if svm_file is not None:
-            svm_path = f"/tmp/{svm_file.name}"
-            with open(svm_path, "wb") as f:
-                f.write(svm_file.getbuffer())
+            # Utiliser tempfile pour la sécurité et la compatibilité cross-platform
+            with tempfile.NamedTemporaryFile(mode='wb', suffix='.svm', delete=False) as tmp_file:
+                tmp_file.write(svm_file.getbuffer())
+                svm_path = tmp_file.name
     
     # Sélection du modèle
     st.sidebar.subheader("Modèle")
@@ -300,17 +302,14 @@ def main():
                         metrics_df = pd.DataFrame([result['metrics']])
                         st.dataframe(metrics_df.T.rename(columns={0: 'Valeur'}), use_container_width=True)
                         
-                        # Option d'export
-                        if st.button("💾 Exporter les métriques (CSV)"):
-                            export_path = "/tmp/metrics_export.csv"
-                            export_metrics(result['metrics'], export_path)
-                            with open(export_path, 'rb') as f:
-                                st.download_button(
-                                    label="Télécharger metrics.csv",
-                                    data=f,
-                                    file_name="metrics.csv",
-                                    mime="text/csv"
-                                )
+                        # Export direct des métriques en CSV
+                        csv_data = metrics_df.to_csv(index=False)
+                        st.download_button(
+                            label="💾 Télécharger les métriques (CSV)",
+                            data=csv_data,
+                            file_name="metrics.csv",
+                            mime="text/csv"
+                        )
                     
                     with col2:
                         st.subheader("Configuration utilisée")
@@ -377,17 +376,14 @@ def main():
                         metrics_df = pd.DataFrame([result['metrics']])
                         st.dataframe(metrics_df.T.rename(columns={0: 'Valeur'}), use_container_width=True)
                         
-                        # Option d'export
-                        if st.button("💾 Exporter les métriques (CSV)"):
-                            export_path = "/tmp/metrics_export.csv"
-                            export_metrics(result['metrics'], export_path)
-                            with open(export_path, 'rb') as f:
-                                st.download_button(
-                                    label="Télécharger metrics.csv",
-                                    data=f,
-                                    file_name="metrics.csv",
-                                    mime="text/csv"
-                                )
+                        # Export direct des métriques en CSV
+                        csv_data = metrics_df.to_csv(index=False)
+                        st.download_button(
+                            label="💾 Télécharger les métriques (CSV)",
+                            data=csv_data,
+                            file_name="metrics_regression.csv",
+                            mime="text/csv"
+                        )
                     
                     with col2:
                         st.subheader("Configuration utilisée")
