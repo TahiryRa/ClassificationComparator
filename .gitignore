@@ -68,6 +68,18 @@ Thumbs.db
 .env
 .env.*
 .venv
+venv/
+env/
 challengedata.ens.fr/
 .cc_gui_config.json
 catboost_info/
+
+# Logs
+logs/
+*.log
+
+# Cache
+.cache/
+
+# Docker volumes
+docker-volumes/
