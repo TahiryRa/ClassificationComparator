@@ -12,7 +12,8 @@ from model_registry import DATASET_LABELS
 def main():
 
     parser = argparse.ArgumentParser(description="Comparateur d'algorithmes de classification et régression.")
-    parser.add_argument('--gui', action='store_true', help='Lancer l\'interface graphique')
+    parser.add_argument('--gui', action='store_true', help='Lancer l\'interface graphique PyQt5')
+    parser.add_argument('--web', action='store_true', help='Lancer l\'interface web (Streamlit)')
     parser.add_argument('--task', choices=['classification', 'regression'], default='classification', help='Type de tâche')
     parser.add_argument('--dataset', choices=['iris', 'wine', 'breast_cancer', 'csv_comma', 'csv_semicolon', 'svm'], help='Jeu de données à utiliser')
     parser.add_argument('--csv_path', type=str, help='Chemin du CSV personnalisé')
@@ -30,6 +31,14 @@ def main():
     if args.gui:
         from gui import run_gui
         run_gui()
+        return
+
+    if args.web:
+        import subprocess
+        import sys
+        print("Lancement de l'interface web Streamlit...")
+        # Lance streamlit avec le fichier web_gui.py
+        subprocess.run([sys.executable, "-m", "streamlit", "run", "web_gui.py"])
         return
 
     # Vérification des arguments requis en mode CLI

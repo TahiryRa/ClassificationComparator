@@ -8,3 +8,4 @@ lightgbm
 catboost
 torch
 PyQt5
+streamlit
