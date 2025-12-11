@@ -5,13 +5,10 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import os
-import json
 import traceback
 import tempfile
 from core import run_classification, run_regression
 from model_registry import get_model_labels, DATASET_LABELS, get_model_param_spec
-from evaluation import export_metrics
 from sklearn.metrics import confusion_matrix, roc_curve
 import numpy as np
 
@@ -407,6 +404,19 @@ def main():
             st.error(f"❌ Erreur lors de l'exécution : {str(e)}")
             with st.expander("Détails de l'erreur"):
                 st.code(traceback.format_exc())
+        finally:
+            # Nettoyage des fichiers temporaires
+            import os
+            if csv_path and os.path.exists(csv_path):
+                try:
+                    os.unlink(csv_path)
+                except Exception:
+                    pass  # Ignorer les erreurs de nettoyage
+            if svm_path and os.path.exists(svm_path):
+                try:
+                    os.unlink(svm_path)
+                except Exception:
+                    pass  # Ignorer les erreurs de nettoyage
 
 if __name__ == "__main__":
     main()
