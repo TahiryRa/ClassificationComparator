@@ -3,10 +3,15 @@ Health check and monitoring utilities for production deployment.
 """
 import sys
 import time
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from datetime import datetime
-import psutil
 import platform
+
+try:
+    import psutil
+    _psutil_available = True
+except ImportError:
+    _psutil_available = False
 
 
 class HealthCheck:
@@ -15,6 +20,9 @@ class HealthCheck:
     @staticmethod
     def check_system_resources() -> Dict[str, Any]:
         """Check system resources (CPU, memory, disk)."""
+        if not _psutil_available:
+            return {"error": "psutil not available", "message": "Install psutil for resource monitoring"}
+        
         try:
             return {
                 "cpu_percent": psutil.cpu_percent(interval=1),
@@ -70,25 +78,36 @@ class HealthCheck:
             dependencies = HealthCheck.check_dependencies()
             system_info = HealthCheck.get_system_info()
 
-            # Determine overall health
-            is_healthy = all([
-                resources.get("cpu_percent", 100) < 90,
-                resources.get("memory_percent", 100) < 90,
-                resources.get("disk_percent", 100) < 90,
-                all(dependencies.values())
-            ])
+            # Determine overall health (lenient if psutil not available)
+            if _psutil_available and "error" not in resources:
+                is_healthy = all([
+                    resources.get("cpu_percent", 0) < 90,
+                    resources.get("memory_percent", 0) < 90,
+                    resources.get("disk_percent", 0) < 90,
+                    all(dependencies.values())
+                ])
+            else:
+                # If psutil not available, just check dependencies
+                is_healthy = all(dependencies.values())
+
+            uptime = 0
+            if _psutil_available:
+                try:
+                    uptime = time.time() - psutil.boot_time()
+                except:
+                    pass
 
             return {
                 "status": "healthy" if is_healthy else "degraded",
                 "timestamp": datetime.utcnow().isoformat(),
-                "uptime_seconds": time.time() - psutil.boot_time(),
+                "uptime_seconds": uptime,
                 "resources": resources,
                 "dependencies": dependencies,
                 "system": system_info,
                 "checks": {
-                    "cpu_ok": resources.get("cpu_percent", 100) < 90,
-                    "memory_ok": resources.get("memory_percent", 100) < 90,
-                    "disk_ok": resources.get("disk_percent", 100) < 90,
+                    "cpu_ok": resources.get("cpu_percent", 0) < 90 if _psutil_available else True,
+                    "memory_ok": resources.get("memory_percent", 0) < 90 if _psutil_available else True,
+                    "disk_ok": resources.get("disk_percent", 0) < 90 if _psutil_available else True,
                     "dependencies_ok": all(dependencies.values())
                 }
             }
