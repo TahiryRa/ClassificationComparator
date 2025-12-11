@@ -94,7 +94,7 @@ class HealthCheck:
             if _psutil_available:
                 try:
                     uptime = time.time() - psutil.boot_time()
-                except:
+                except Exception:
                     pass
 
             return {

@@ -2,7 +2,6 @@
 Integration tests for the full pipeline.
 """
 import pytest
-import tempfile
 import os
 from pathlib import Path
 
